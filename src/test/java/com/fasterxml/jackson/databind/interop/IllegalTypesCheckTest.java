@@ -8,6 +8,7 @@ import org.springframework.jacksontest.GrantedAuthority;
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.databind.*;
+import com.mchange.v2.c3p0.jacksontest.ComboPooledDataSource;
 
 /**
  * Test case(s) to guard against handling of types that are illegal to handle
@@ -153,6 +154,12 @@ public class IllegalTypesCheckTest extends BaseMapTest
                 Authentication1872.class.getName()));
         Authentication1872 result = mapper.readValue(json, Authentication1872.class);
         assertNotNull(result);
+    }
+
+    // [databind#1931]
+    public void testC3P0Types() throws Exception
+    {
+        _testIllegalType(ComboPooledDataSource.class); // [databind#1931]
     }
 
     private void _testIllegalType(Class<?> nasty) throws Exception {
