@@ -709,7 +709,14 @@ public class POJOPropertiesCollector
                 }
                 // otherwise just remove ones marked to be ignored
                 prop.removeIgnored();
-                if (!_forSerialization && !prop.couldDeserialize()) {
+                // [databind#5967]: `couldDeserialize()` also counts non-visible fields,
+                // so need to only consider visible ones here
+                if (!_forSerialization && !prop.couldDeserializeWithVisibleFields()) {
+                    // [databind#5967]: Strip inferred non-visible field mutators to preserve
+                    // @JsonIgnore semantics: since there are no visible mutators, any remaining
+                    // fields are non-visible (kept only for INFER_PROPERTY_MUTATORS) and must
+                    // not be used to bypass the ignored setter.
+                    prop.removeFields();
                     _collectIgnorals(prop.getName());
                 }
             }
