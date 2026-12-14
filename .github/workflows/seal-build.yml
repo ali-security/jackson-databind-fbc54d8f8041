@@ -1,0 +1,36 @@
+name: seal-build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+      # The public 2.8.9 jar was built on JDK 1.7 (Build-Jdk 1.7.0_79); setup-java has no Java 7, so use a Zulu 7 tarball.
+      - name: Install Zulu 7
+        run: |
+          ZULU=zulu7.56.0.11-ca-jdk7.0.352-linux_x64
+          mkdir -p "$RUNNER_TEMP/zulu-jdk"
+          curl -fsSL "https://cdn.azul.com/zulu/bin/${ZULU}.tar.gz" | tar -xz --strip-components=1 -C "$RUNNER_TEMP/zulu-jdk"
+          cp "$(find -L "$JAVA_HOME" -name cacerts -type f | head -1)" "$RUNNER_TEMP/zulu-jdk/jre/lib/security/cacerts"
+          echo "JAVA_HOME=$RUNNER_TEMP/zulu-jdk" >> "$GITHUB_ENV"
+          echo "MAVEN_OPTS=-Dhttps.protocols=TLSv1.2 -XX:MaxPermSize=512m" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/zulu-jdk/bin" >> "$GITHUB_PATH"
+      - name: Install Maven 3.8.8
+        run: |
+          curl -fsSL https://archive.apache.org/dist/maven/maven-3/3.8.8/binaries/apache-maven-3.8.8-bin.tar.gz | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/apache-maven-3.8.8/bin" >> "$GITHUB_PATH"
+      - name: Build jar (tests run on Travis)
+        run: mvn -B -V -e -ntp clean package -DskipTests -Dmaven.javadoc.skip=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jackson-databind
+          path: target/jackson-databind-2.8.9.jar
