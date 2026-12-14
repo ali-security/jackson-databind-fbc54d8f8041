@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.deser.impl.*;
 import com.fasterxml.jackson.databind.deser.std.ThrowableDeserializer;
 import com.fasterxml.jackson.databind.introspect.*;
 import com.fasterxml.jackson.databind.jsontype.TypeDeserializer;
+import com.fasterxml.jackson.databind.jsontype.impl.SubTypeValidator;
 import com.fasterxml.jackson.databind.util.ClassUtil;
 import com.fasterxml.jackson.databind.util.SimpleBeanPropertyDefinition;
 
@@ -903,5 +904,8 @@ beanDesc.getBeanClass().getName(), name, ((AnnotatedParameter) m).getIndex());
             ctxt.reportBadTypeDefinition(beanDesc,
                     "Illegal type (%s) to deserialize: prevented for security reasons", full);
         }
+        // [databind#1680], [databind#1737], [databind#1855]: more
+        // comprehensive checks (incl. Spring type hierarchies) via SubTypeValidator
+        SubTypeValidator.instance().validateSubType(ctxt, type);
     }
 }
