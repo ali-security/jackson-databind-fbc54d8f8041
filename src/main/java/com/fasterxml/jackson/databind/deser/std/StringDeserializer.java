@@ -79,7 +79,12 @@ public final class StringDeserializer extends StdScalarDeserializer<String>
                 }
             }
             if (ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
+                if (t == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                    return (String) handleNestedArrayForSingle(p, ctxt);
+                }
+                ctxt.incPrimitiveRecursionDepth();
                 final String parsed = _parseString(p, ctxt);
+                ctxt.resetPrimitiveRecursionDepth();
                 if (p.nextToken() != JsonToken.END_ARRAY) {
                     handleMissingEndArrayForSingle(p, ctxt);
                 }

@@ -43,7 +43,14 @@ public abstract class StdScalarDeserializer<T> extends StdDeserializer<T>
                 }
             }
             if (ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
+                if (t == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                    @SuppressWarnings("unchecked")
+                    T result = (T) handleNestedArrayForSingle(p, ctxt);
+                    return result;
+                }
+                ctxt.incPrimitiveRecursionDepth();
                 final T parsed = deserialize(p, ctxt);
+                ctxt.resetPrimitiveRecursionDepth();
                 if (p.nextToken() != JsonToken.END_ARRAY) {
                     handleMissingEndArrayForSingle(p, ctxt);
                 }

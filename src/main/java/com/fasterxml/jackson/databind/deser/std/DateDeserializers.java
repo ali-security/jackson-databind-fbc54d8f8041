@@ -160,8 +160,12 @@ public class DateDeserializers
                 }
                 // [databind#381]
                 if (t == JsonToken.START_ARRAY && ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-                    p.nextToken();
+                    if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                        return (Date) handleNestedArrayForSingle(p, ctxt);
+                    }
+                    ctxt.incPrimitiveRecursionDepth();
                     final Date parsed = _parseDate(p, ctxt);
+                    ctxt.resetPrimitiveRecursionDepth();
                     t = p.nextToken();
                     if (t != JsonToken.END_ARRAY) {
                         handleMissingEndArrayForSingle(p, ctxt);

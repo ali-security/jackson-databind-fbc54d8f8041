@@ -23,6 +23,9 @@ public abstract class StdDeserializer<T>
     implements java.io.Serializable
 {
     private static final long serialVersionUID = 1L;
+    // Legitimate or accidental use of more than one nesting level is
+    // plausible, but we have to put the line somewhere.
+    protected static final int maxRecursionDepth = 10;
 
     /**
      * Bitmask that covers {@link DeserializationFeature#USE_BIG_INTEGER_FOR_INTS}
@@ -158,13 +161,17 @@ public abstract class StdDeserializer<T>
         }
         // [databind#381]
         if (t == JsonToken.START_ARRAY && ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-            p.nextToken();
+            if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                return (boolean) handleNestedArrayForSingle(p, ctxt);
+            }
+            ctxt.incPrimitiveRecursionDepth();
             final boolean parsed = _parseBooleanPrimitive(p, ctxt);
+            ctxt.resetPrimitiveRecursionDepth();
             t = p.nextToken();
             if (t != JsonToken.END_ARRAY) {
                 handleMissingEndArrayForSingle(p, ctxt);
-            }            
-            return parsed;            
+            }
+            return parsed;
         }
         // Otherwise, no can do:
         return ((Boolean) ctxt.handleUnexpectedToken(_valueClass, p)).booleanValue();
@@ -208,13 +215,17 @@ public abstract class StdDeserializer<T>
         }
         // [databind#381]
         if (t == JsonToken.START_ARRAY && ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-            p.nextToken();
+            if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                return (Boolean) handleNestedArrayForSingle(p, ctxt);
+            }
+            ctxt.incPrimitiveRecursionDepth();
             final Boolean parsed = _parseBoolean(p, ctxt);
+            ctxt.resetPrimitiveRecursionDepth();
             t = p.nextToken();
             if (t != JsonToken.END_ARRAY) {
                 handleMissingEndArrayForSingle(p, ctxt);
-            }            
-            return parsed;            
+            }
+            return parsed;
         }
         // Otherwise, no can do:
         return (Boolean) ctxt.handleUnexpectedToken(_valueClass, p);
@@ -283,13 +294,17 @@ public abstract class StdDeserializer<T>
         }
         // [databind#381]
         if (t == JsonToken.START_ARRAY && ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-            p.nextToken();
+            if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                return (Byte) handleNestedArrayForSingle(p, ctxt);
+            }
+            ctxt.incPrimitiveRecursionDepth();
             final Byte parsed = _parseByte(p, ctxt);
+            ctxt.resetPrimitiveRecursionDepth();
             t = p.nextToken();
             if (t != JsonToken.END_ARRAY) {
                 handleMissingEndArrayForSingle(p, ctxt);
-            }            
-            return parsed;            
+            }
+            return parsed;
         }
         return (Byte) ctxt.handleUnexpectedToken(_valueClass, p);
     }
@@ -335,13 +350,17 @@ public abstract class StdDeserializer<T>
         }
         // [databind#381]
         if (t == JsonToken.START_ARRAY && ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-            p.nextToken();
+            if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                return (Short) handleNestedArrayForSingle(p, ctxt);
+            }
+            ctxt.incPrimitiveRecursionDepth();
             final Short parsed = _parseShort(p, ctxt);
+            ctxt.resetPrimitiveRecursionDepth();
             t = p.nextToken();
             if (t != JsonToken.END_ARRAY) {
                 handleMissingEndArrayForSingle(p, ctxt);
-            }            
-            return parsed;            
+            }
+            return parsed;
         }
         return (Short) ctxt.handleUnexpectedToken(_valueClass, p);
     }
@@ -403,13 +422,17 @@ public abstract class StdDeserializer<T>
             return 0;
         }
         if (t == JsonToken.START_ARRAY && ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-            p.nextToken();
+            if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                return (int) handleNestedArrayForSingle(p, ctxt);
+            }
+            ctxt.incPrimitiveRecursionDepth();
             final int parsed = _parseIntPrimitive(p, ctxt);
+            ctxt.resetPrimitiveRecursionDepth();
             t = p.nextToken();
             if (t != JsonToken.END_ARRAY) {
                 handleMissingEndArrayForSingle(p, ctxt);
-            }            
-            return parsed;            
+            }
+            return parsed;
         }
         // Otherwise, no can do:
         return ((Number) ctxt.handleUnexpectedToken(_valueClass, p)).intValue();
@@ -456,12 +479,16 @@ public abstract class StdDeserializer<T>
             return (Integer) getNullValue(ctxt);
         case JsonTokenId.ID_START_ARRAY:
             if (ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-                p.nextToken();
+                if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                    return (Integer) handleNestedArrayForSingle(p, ctxt);
+                }
+                ctxt.incPrimitiveRecursionDepth();
                 final Integer parsed = _parseInteger(p, ctxt);
+                ctxt.resetPrimitiveRecursionDepth();
                 if (p.nextToken() != JsonToken.END_ARRAY) {
                     handleMissingEndArrayForSingle(p, ctxt);
-                }            
-                return parsed;            
+                }
+                return parsed;
             }
             break;
         }
@@ -500,12 +527,16 @@ public abstract class StdDeserializer<T>
             return (Long) getNullValue(ctxt);
         case JsonTokenId.ID_START_ARRAY:
             if (ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-                p.nextToken();
+                if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                    return (Long) handleNestedArrayForSingle(p, ctxt);
+                }
+                ctxt.incPrimitiveRecursionDepth();
                 final Long parsed = _parseLong(p, ctxt);
+                ctxt.resetPrimitiveRecursionDepth();
                 JsonToken t = p.nextToken();
                 if (t != JsonToken.END_ARRAY) {
                     handleMissingEndArrayForSingle(p, ctxt);
-                }            
+                }
                 return parsed;            
             }
             break;
@@ -542,8 +573,12 @@ public abstract class StdDeserializer<T>
             return 0L;
         case JsonTokenId.ID_START_ARRAY:
             if (ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-                p.nextToken();
+                if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                    return (long) handleNestedArrayForSingle(p, ctxt);
+                }
+                ctxt.incPrimitiveRecursionDepth();
                 final long parsed = _parseLongPrimitive(p, ctxt);
+                ctxt.resetPrimitiveRecursionDepth();
                 JsonToken t = p.nextToken();
                 if (t != JsonToken.END_ARRAY) {
                     handleMissingEndArrayForSingle(p, ctxt);
@@ -600,12 +635,16 @@ public abstract class StdDeserializer<T>
             return (Float) getNullValue(ctxt);
         }
         if (t == JsonToken.START_ARRAY && ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-            p.nextToken();
+            if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                return (Float) handleNestedArrayForSingle(p, ctxt);
+            }
+            ctxt.incPrimitiveRecursionDepth();
             final Float parsed = _parseFloat(p, ctxt);
+            ctxt.resetPrimitiveRecursionDepth();
             t = p.nextToken();
             if (t != JsonToken.END_ARRAY) {
                 handleMissingEndArrayForSingle(p, ctxt);
-            }            
+            }
             return parsed;            
         }
         // Otherwise, no can do:
@@ -651,13 +690,17 @@ public abstract class StdDeserializer<T>
             return 0.0f;
         }
         if (t == JsonToken.START_ARRAY && ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-            p.nextToken();
+            if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                return (float) handleNestedArrayForSingle(p, ctxt);
+            }
+            ctxt.incPrimitiveRecursionDepth();
             final float parsed = _parseFloatPrimitive(p, ctxt);
+            ctxt.resetPrimitiveRecursionDepth();
             t = p.nextToken();
             if (t != JsonToken.END_ARRAY) {
                 handleMissingEndArrayForSingle(p, ctxt);
-            }            
-            return parsed;            
+            }
+            return parsed;
         }
         // Otherwise, no can do:
         return ((Number) ctxt.handleUnexpectedToken(_valueClass, p)).floatValue();
@@ -706,12 +749,16 @@ public abstract class StdDeserializer<T>
             return (Double) getNullValue(ctxt);
         }
         if (t == JsonToken.START_ARRAY && ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-            p.nextToken();
+            if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                return (Double) handleNestedArrayForSingle(p, ctxt);
+            }
+            ctxt.incPrimitiveRecursionDepth();
             final Double parsed = _parseDouble(p, ctxt);
+            ctxt.resetPrimitiveRecursionDepth();
             t = p.nextToken();
             if (t != JsonToken.END_ARRAY) {
                 handleMissingEndArrayForSingle(p, ctxt);
-            }            
+            }
             return parsed;            
         }
         // Otherwise, no can do:
@@ -762,13 +809,17 @@ public abstract class StdDeserializer<T>
         }
         // [databind#381]
         if (t == JsonToken.START_ARRAY && ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-            p.nextToken();
+            if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                return (double) handleNestedArrayForSingle(p, ctxt);
+            }
+            ctxt.incPrimitiveRecursionDepth();
             final double parsed = _parseDoublePrimitive(p, ctxt);
+            ctxt.resetPrimitiveRecursionDepth();
             t = p.nextToken();
             if (t != JsonToken.END_ARRAY) {
                 handleMissingEndArrayForSingle(p, ctxt);
-            }            
-            return parsed;            
+            }
+            return parsed;
         }
         // Otherwise, no can do:
         return ((Number) ctxt.handleUnexpectedToken(_valueClass, p)).doubleValue();
@@ -789,13 +840,17 @@ public abstract class StdDeserializer<T>
         }
         // [databind#381]
         if (t == JsonToken.START_ARRAY && ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-            p.nextToken();
+            if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                return (java.util.Date) handleNestedArrayForSingle(p, ctxt);
+            }
+            ctxt.incPrimitiveRecursionDepth();
             final Date parsed = _parseDate(p, ctxt);
+            ctxt.resetPrimitiveRecursionDepth();
             t = p.nextToken();
             if (t != JsonToken.END_ARRAY) {
                 handleMissingEndArrayForSingle(p, ctxt);
-            }            
-            return parsed;            
+            }
+            return parsed;
         }
         return (java.util.Date)  ctxt.handleUnexpectedToken(_valueClass, p);
     }
@@ -848,12 +903,16 @@ public abstract class StdDeserializer<T>
         }
         // [databind#381]
         if ((t == JsonToken.START_ARRAY) && ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-            p.nextToken();
+            if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                return (String) handleNestedArrayForSingle(p, ctxt);
+            }
+            ctxt.incPrimitiveRecursionDepth();
             final String parsed = _parseString(p, ctxt);
+            ctxt.resetPrimitiveRecursionDepth();
             if (p.nextToken() != JsonToken.END_ARRAY) {
                 handleMissingEndArrayForSingle(p, ctxt);
-            }            
-            return parsed;            
+            }
+            return parsed;
         }
         String value = p.getValueAsString();
         if (value != null) {
@@ -1102,11 +1161,26 @@ public abstract class StdDeserializer<T>
     protected void handleMissingEndArrayForSingle(JsonParser p, DeserializationContext ctxt)
         throws IOException
     {
-        ctxt.reportWrongTokenException(p, JsonToken.END_ARRAY, 
+        ctxt.reportWrongTokenException(p, JsonToken.END_ARRAY,
 "Attempted to unwrap single value array for single '%s' value but there was more than a single value in the array",
 handledType().getName());
         // 05-May-2016, tatu: Should recover somehow (maybe skip until END_ARRAY);
         //     but for now just fall through
+    }
+
+    /**
+     * Helper method called when detecting a deep(er) nesting of Arrays when trying
+     * to unwrap value for {@code DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS}.
+     *
+     * @since 2.8.11
+     */
+    protected Object handleNestedArrayForSingle(JsonParser p, DeserializationContext ctxt) throws IOException
+    {
+        String msg = String.format(
+"Cannot deserialize instance of %s out of %s token: nested Arrays not allowed with %s",
+                handledType().getName(), JsonToken.START_ARRAY,
+                "DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS");
+        return ctxt.handleUnexpectedToken(_valueClass, p.getCurrentToken(), p, msg);
     }
 
     protected void _failDoubleToIntCoercion(JsonParser p, DeserializationContext ctxt,
