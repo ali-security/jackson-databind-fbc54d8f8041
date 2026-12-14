@@ -32,6 +32,8 @@ public abstract class BeanDeserializerBase
 
     protected final static PropertyName TEMP_PROPERTY_NAME = new PropertyName("#temporary-name");
 
+    private final static int maxRecursionDepth = 10;
+
     /*
     /**********************************************************
     /* Information regarding type being deserialized
@@ -1354,7 +1356,16 @@ public abstract class BeanDeserializerBase
             if (t == JsonToken.END_ARRAY && ctxt.isEnabled(DeserializationFeature.ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT)) {
                 return null;
             }
+            if (p.currentToken() == JsonToken.START_ARRAY && ctxt.getObjectRecursionDepth() >= maxRecursionDepth) {
+                return handleNestedArrayForSingle(p, ctxt);
+            }
+            if (p.currentToken() == JsonToken.START_ARRAY) {
+                ctxt.incObjectRecursionDepth();
+            } else {
+                ctxt.resetObjectRecursionDepth();
+            }
             final Object value = deserialize(p, ctxt);
+            ctxt.resetObjectRecursionDepth();
             if (p.nextToken() != JsonToken.END_ARRAY) {
                 handleMissingEndArrayForSingle(p, ctxt);
             }
@@ -1369,6 +1380,12 @@ public abstract class BeanDeserializerBase
                     JsonToken.START_ARRAY, p, null);
         }
         return ctxt.handleUnexpectedToken(handledType(), p);
+    }
+
+    protected Object handleNestedArrayForSingle(JsonParser p, DeserializationContext ctxt) throws IOException {
+        return ctxt.handleUnexpectedToken(handledType(),
+                JsonToken.START_ARRAY, p,
+                "Cannot deserialize value of type %s from deeply nested nested Arrays", handledType());
     }
 
     public Object deserializeFromEmbedded(JsonParser p, DeserializationContext ctxt)

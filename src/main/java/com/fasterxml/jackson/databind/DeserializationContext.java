@@ -97,6 +97,8 @@ public abstract class DeserializationContext
      */
     protected final int _featureFlags;
 
+    protected int _objectRecursionDepth;
+
     /**
      * Currently active view, if any.
      */
@@ -161,8 +163,9 @@ public abstract class DeserializationContext
         }
         _factory = df;
         _cache = (cache == null) ? new DeserializerCache() : cache;
-        
+
         _featureFlags = 0;
+        _objectRecursionDepth = 0;
         _config = null;
         _injectableValues = null;
         _view = null;
@@ -174,9 +177,10 @@ public abstract class DeserializationContext
     {
         _cache = src._cache;
         _factory = factory;
-        
+
         _config = src._config;
         _featureFlags = src._featureFlags;
+        _objectRecursionDepth = 0;
         _view = src._view;
         _parser = src._parser;
         _injectableValues = src._injectableValues;
@@ -192,9 +196,10 @@ public abstract class DeserializationContext
     {
         _cache = src._cache;
         _factory = src._factory;
-        
+
         _config = config;
         _featureFlags = config.getDeserializationFeatures();
+        _objectRecursionDepth = 0;
         _view = config.getActiveView();
         _parser = p;
         _injectableValues = injectableValues;
@@ -210,6 +215,7 @@ public abstract class DeserializationContext
 
         _config = src._config;
         _featureFlags = src._featureFlags;
+        _objectRecursionDepth = 0;
         _view = src._view;
         _injectableValues = null;
     }
@@ -355,11 +361,27 @@ public abstract class DeserializationContext
     /**
      * Bulk access method for checking that at least one of features specified by
      * mask is enabled.
-     * 
+     *
      * @since 2.6
      */
     public final boolean hasSomeOfFeatures(int featureMask) {
         return (_featureFlags & featureMask) != 0;
+    }
+
+    public final int getObjectRecursionDepth() {
+        return _objectRecursionDepth;
+    }
+
+    public final void incObjectRecursionDepth() {
+        _objectRecursionDepth += 1;
+    }
+
+    public final void decObjectRecursionDepth() {
+        _objectRecursionDepth -= 1;
+    }
+
+    public final void resetObjectRecursionDepth() {
+        _objectRecursionDepth = 0;
     }
     
     /**
